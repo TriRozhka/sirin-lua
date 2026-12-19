@@ -132,13 +132,23 @@ function sirinTowerMgr.testTowerTarget(pTower, pTarget)
 						break -- not allwed to touch objects in guild battle
 					end
 
-					local bSameRace = pTower:GetObjRace() == pTarget:GetObjRace()
-
-					if bSameRace and not pTarPlayer:IsPunished(1, false) and not pTower.m_pMasterTwr:IsChaosMode() then
+					if pTower:GetObjRace() == pTarget:GetObjRace() and not pTarPlayer:IsPunished(1, false) and not pTower.m_pMasterTwr:IsChaosMode() then
 						break -- not allowed to attack player related objects of same race if not have conditions
 					end
-				elseif pTarget.m_ObjID.m_byID ~= ID_CHAR.monster then
-					break -- not allowed to attack system property
+				else
+					if pTarget.m_ObjID.m_byID == ID_CHAR.monster then
+						local pTarMonster = objectToMonster(pTarget)
+
+						if pTower:GetObjRace() == pTarMonster.m_pMonRec.m_nMobRace and not pTower.m_pMasterTwr:IsChaosMode() then
+							break
+						end
+					elseif pTarget.m_ObjID.m_byID ~= ID_CHAR.holy_keeper then
+						if pTower:GetObjRace() == pTarget:GetObjRace() and not pTower.m_pMasterTwr:IsChaosMode() then
+							break
+						end
+					else
+						break -- not allowed to attack system property
+					end
 				end
 			end
 		else -- we are system tower

@@ -428,25 +428,38 @@ local t = {
 		end,
 	},
 	{
-		"rem dot", "111111", "111",
+		"rem dot", "111100", "111",
 		---@param pPlayer CPlayer
 		---@return boolean
 		function (pPlayer)
 			local send = {}
-			send.mode = math.floor(tonumber(Sirin.mainThread.getCheatWord(0)) or 0)
-			send.data = {}
 			local n = math.floor(tonumber(Sirin.mainThread.getCheatWordNum()) or 0)
-			local i = 1
 
-			repeat
-				local num = math.floor(tonumber(Sirin.mainThread.getCheatWord(i)) or 0)
-				print(num, " ", i, " ", n)
-				table.insert(send.data, num)
-				i = i + 1
-			until i == n
+			send.mode = 3 -- удалить все точки, если вызов без параметров.
+			-- 0 - удалять по ID точки, 1 - удалять по ID типа группы точек, 2 - удалять по ID карты, 3 - удалить всё.
+
+			if n > 0 then
+				send.mode = math.floor(tonumber(Sirin.mainThread.getCheatWord(0)) or 0)
+			--else -- опционально вернуть ошибку в чат, если не были заданы параметры
+			--	return false
+			end
+
+			if n > 1 then
+				send.data = {}
+
+				local i = 1
+
+				repeat
+					local num = math.floor(tonumber(Sirin.mainThread.getCheatWord(i)) or 0)
+					--print(num, " ", i, " ", n)
+					table.insert(send.data, num)
+					i = i + 1
+				until i == n
+			end
 
 			local netOP = NetOP:new()
 			netOP:SendData(pPlayer, "sirin.proto.customMinimap_PointRemove", send, true)
+
 			return true
 		end,
 	},
